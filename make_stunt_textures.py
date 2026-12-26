@@ -7,6 +7,7 @@ Pollen Robotics aus assets/stunt/src.
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -53,12 +54,38 @@ def star(x, y, s, col, rot=0, stroke=INK):
             f'stroke="{stroke}" stroke-width="7" stroke-linejoin="round"/></g>')
 
 
-def duck(x, y, s, col=YEL, flip=1):
-    """Schablonen-Ente (Badeente) als Tag."""
-    return (f'<g transform="translate({x},{y}) scale({s * flip},{s})" stroke="{INK}" stroke-width="7" stroke-linejoin="round">'
-            f'<path d="M-70,10 C-60,62 50,66 62,16 C66,-4 52,-14 40,-16 C10,-14 -30,14 -70,10 Z" fill="{col}"/>'
-            f'<circle cx="34" cy="-40" r="32" fill="{col}"/><path d="M62,-46 L96,-38 L62,-26 Z" fill="{ORA}"/>'
-            f'<path d="M-24,22 C-10,46 22,44 28,18" fill="none"/><circle cx="44" cy="-48" r="5" fill="{INK}" stroke="none"/></g>')
+def microduck(x, y, h, scarf=PINK, flip=1, rot=0):
+    """Microduck auf Rollschuhen als Sticker-Graffiti; Mitte (x, y), Hoehe h. Umrisse nach dem Robotermodell gezeichnet."""
+    def wheel(cx, cy, r=43):
+        return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#9fb0bf"/><circle cx="{cx}" cy="{cy}" r="{r * .5:.0f}" fill="{ORA}"/>'
+                f'<circle cx="{cx}" cy="{cy}" r="{r * .16:.0f}" fill="{INK}" stroke="none"/>')
+
+    def skate(dx, dy):
+        return (f'<g transform="translate({dx},{dy})">' + wheel(312, 790) + wheel(455, 822)
+                + f'<path d="M290,735 L300,700 Q322,682 350,700 L380,722 L458,728 L456,772 L440,800 L300,768 Z" fill="{WHITE}"/>'
+                + f'<path d="M296,738 L304,702 Q326,686 350,704 L380,724 L458,730 L400,762 Z" fill="{ORA}"/></g>')
+
+    grey, body = "#4a4f5c", ""
+    # hinteres Bein, vorderes Bein
+    body += f'<path d="M470,470 L545,470 L520,570 L490,590 L535,660 L480,680 L430,580 Z" fill="{grey}"/>' + skate(130, -70)
+    body += f'<path d="M340,470 L450,470 L450,560 L350,570 Z" fill="{grey}"/><path d="M325,590 L360,650 L385,725 L325,740 L290,660 Z" fill="{grey}"/>' + skate(0, 0)
+    body += f'<path d="M245,520 L330,485 Q362,492 350,540 L300,640 Q276,664 258,636 L230,560 Q230,532 245,520 Z" fill="{WHITE}"/>'
+    body += f'<circle cx="318" cy="524" r="11" fill="{INK}" stroke="none"/><circle cx="280" cy="618" r="11" fill="{INK}" stroke="none"/>'
+    # Hals, Rumpf, Schal
+    body += f'<path d="M400,200 L478,196 L526,360 L462,392 Z" fill="{grey}"/>'
+    body += f'<path d="M294,352 Q300,338 330,338 L480,340 Q512,346 512,380 L508,430 Q500,452 470,452 L330,450 Q292,446 292,410 Z" fill="{WHITE}"/>'
+    body += f'<path d="M424,322 Q470,352 530,316 L540,352 Q476,392 420,356 Z" fill="{scarf}"/><path d="M430,350 L330,330 L262,366 L340,372 L300,404 L436,372 Z" fill="{scarf}"/>'
+    # Kopf: Schnabelwanne, Haube, Visier, Auge
+    body += f'<path d="M270,142 L560,112 L672,150 L664,196 L560,214 L330,216 Q272,200 270,142 Z" fill="{ORA}"/>'
+    body += f'<path d="M270,150 C274,60 340,36 420,20 L590,-28 C650,-20 676,40 672,150 L528,116 L400,140 Z" fill="{WHITE}"/>'
+    body += f'<path d="M528,116 C532,40 560,-14 596,-14 C640,-6 660,50 656,146 Z" fill="#8f8a94"/>'
+    body += f'<ellipse cx="598" cy="78" rx="37" ry="47" fill="{YEL}"/><ellipse cx="604" cy="78" rx="15" ry="21" fill="{INK}" stroke="none"/>'
+    body += f'<circle cx="609" cy="68" r="6" fill="{WHITE}" stroke="none"/><path d="M334,136 L346,92 Q366,72 386,94 L412,138 Z" fill="{YEL}"/>'
+    k = h / 900
+    g = f'<g transform="translate({x},{y}) rotate({rot}) scale({k * flip:.4f},{k:.4f}) translate(-455,-420)" stroke-linejoin="round" stroke-linecap="round">'
+    flat = re.sub(r' stroke="none"', "", re.sub(r'fill="[^"]*"', "", body))
+    return (g + f'<g fill="{WHITE}" stroke="{WHITE}" stroke-width="64">{flat}</g><g fill="{INK}" stroke="{INK}" stroke-width="34">{flat}</g>'
+            f'<g stroke="{INK}" stroke-width="13">{body}</g></g>')
 
 
 def halftone(x0, y0, w, h, step, col, op=1.0):
@@ -123,7 +150,7 @@ def art(name, bg, cols, seed, w=2048, h=512, ducks=2):
         b += splat(rng, rng.uniform(0, w), rng.uniform(.15, .7) * h, rng.uniform(.10, .22) * h, rng.choice(cols))
     b += halftone(w * .45, 0, w * .4, h, 26, INK, .3)
     for i in range(ducks):
-        b += duck(w * (.25 + .5 * i), h * .55, h / 230, [YEL, WHITE, LIME][i % 3], 1)
+        b += microduck(w * (.25 + .5 * i), h * .5, h * .86, [PINK, CYAN, LIME][i % 3], 1 - 2 * (i % 2), -6 + 12 * (i % 2))
     b += bolt(w * .08, h * .5, h / 170, YEL, 10) + star(w * .5, h * .42, h / 220, WHITE, 12) + bolt(w * .93, h * .45, h / 190, CYAN, -12)
     page(name, w, h, b, bg)
 
@@ -157,7 +184,7 @@ def plaza():
         b += splat(rng, x, y, r, c)
     b += f'<path d="M-50,1330 C700,1120 1100,1960 1900,1540 S2800,1080 3150,1290" stroke="{YEL}" stroke-width="70" fill="none"/>'
     b += f'<path d="M-50,1430 C700,1220 1100,2060 1900,1640 S2800,1180 3150,1390" stroke="{WHITE}" stroke-width="26" fill="none"/>'
-    b += duck(1150, 1500, 3.4, YEL) + star(2050, 1800, 2.6, WHITE, 15) + bolt(300, 1780, 3.0, YEL, 15) + bolt(2860, 1720, 3.0, CYAN, -14)
+    b += microduck(1150, 1480, 900, PINK, 1, -8) + star(2050, 1800, 2.6, WHITE, 15) + bolt(300, 1780, 3.0, YEL, 15) + bolt(2860, 1720, 3.0, CYAN, -14)
     b += halftone(1700, 1300, 700, 600, 34, INK, .4)
     b += f'<rect width="{w}" height="{h}" filter="url(#c)" opacity=".75"/>'
     for x in range(0, w + 1, 512):
