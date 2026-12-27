@@ -1,13 +1,14 @@
 """Zeichnet die Texturen der Pool-Arena (assets/stunt/pool_*.png).
 
 Kalifornien, siebziger Jahre, nachts: Sonnenstreifen, Palmen, gesprayte Microducks.
-Einzige Logos: Hugging Face und Pollen Robotics.
+Logos: Hugging Face, Pollen Robotics und das eigene DUCKSHER (make_logo.py).
     python make_pool_textures.py
 """
 import math
 import random
 import sys
 
+import make_logo
 from make_stunt_textures import (CYAN, EXE, HF, INK, LIME, ORA, PINK, PO, WHITE, YEL, bolt, brand, halftone, microduck,
                                  page, splat, star)
 
@@ -58,6 +59,14 @@ def waves(y, w, t, op=.95):
     return s
 
 
+def ducksher(x, y, w, box=(0, 0, 2400, 1350), duck=True, rot=0):
+    """DUCKSHER-Logo, Mitte (x, y), Breite w; box = Ausschnitt des Logos."""
+    s, h = make_logo.svg("feuer", duck)[0], w * box[3] / box[2]
+    s = s[s.index(">") + 1:]
+    return (f'<g transform="rotate({rot} {x} {y})"><svg x="{x - w / 2:.0f}" y="{y - h / 2:.0f}" width="{w}" height="{h:.0f}" '
+            f'viewBox="{" ".join(map(str, box))}">{s}</g>')
+
+
 def wall():
     """Beckenwand abgerollt: oben Kachelband, darunter Putz mit Graffiti (w = Umfang)."""
     rng, w, h = random.Random(4), 6144, 600
@@ -70,8 +79,8 @@ def wall():
         x = (i + .70) * w / 6
         if i % 2 == 0:
             b += f'<g transform="rotate(-5 {x} 280)"><rect x="{x - 330}" y="190" width="660" height="150" rx="24" fill="{INK}"/>' + brand("hf" if i % 4 == 0 else "po", x - 300, 212, 104, WHITE) + "</g>"
-        else:
-            b += bolt(x - 90, 260, 2.1, YEL, 12) + star(x + 60, 270, 2.0, PINK, -10)
+        else:                               # rechts genau dort, wo die Ente hochspringt
+            b += ducksher(x + 20, 292, 800, (60, 0, 2280, 1290), rot=-3) if i < 5 else ducksher(5802, 290, 650, (60, 0, 2280, 1290), rot=-3)
     b += halftone(1300, 160, 500, 330, 24, INK, .25) + halftone(4300, 160, 500, 330, 24, INK, .25)
     b += cracks(rng, w, h, 46) + skid(rng, w, h, 40)
     for _ in range(60):                     # Schmutzfahnen unter dem Kachelband
@@ -205,6 +214,10 @@ def small():
         b += f'<rect x="{376 + i * 47}" y="300" width="40" height="34" rx="5" fill="#c9ccd4"/>'
     b += f'<image href="{HF}" x="455" y="350" width="130" height="120"/>'
     page("pool_radio", w, h, b, "#2a2c36")
+    w, h = 1536, 512                        # Dachschild
+    b = f'<rect width="{w}" height="{h}" fill="#1a0c2e"/>' + halftone(20, 20, 700, h - 40, 26, "#5a1f86", .8) + halftone(820, 20, 700, h - 40, 26, "#5a1f86", .8)
+    b += f'<rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="20" fill="none" stroke="{PINK}" stroke-width="12"/>' + ducksher(w / 2, h / 2, 1400, (110, 455, 2190, 725), False)
+    page("pool_ducksher", w, h, b, "#1a0c2e")
     w, h = 768, 512                         # Verbotsschild
     b = f'<rect width="{w}" height="{h}" fill="{WHITE}"/><rect x="14" y="14" width="{w - 28}" height="{h - 28}" fill="none" stroke="#c22" stroke-width="16"/>'
     b += f'<text x="{w / 2}" y="180" font-size="98" text-anchor="middle" fill="#c22" letter-spacing="-5">NO SKATING</text><text x="{w / 2}" y="290" font-size="62" text-anchor="middle" fill="{INK}">(ducks included)</text>'

@@ -78,7 +78,7 @@ def sparks(rng, W):
     return s
 
 
-def svg(kind):
+def svg(kind, duck=True):
     rng = random.Random(7); P, W = word(); w, h = 2400, 1350; k = 2060 / W
     paths = "".join(f'<path d="{p}"/>' for p in P)
     one = {"schwarz": INK, "weiss": WHITE}.get(kind)
@@ -88,7 +88,7 @@ def svg(kind):
 <stop offset="0" stop-color="#e0140a"/><stop offset=".30" stop-color="#ff4a0c"/><stop offset=".58" stop-color="#ff9a12"/><stop offset=".84" stop-color="#ffd21e"/><stop offset="1" stop-color="#fff3a0"/></linearGradient></defs>'''
     g = f'<g transform="translate({(w - 2060) / 2 - 15},1080) scale({k:.4f})" stroke-linejoin="round">'
     if not one:
-        b += g + sparks(rng, W) + "</g>" + microduck(1190, 330, 560, scarf="#ff2e7e", rot=-14)
+        b += g + sparks(rng, W) + "</g>" + (microduck(1190, 330, 560, scarf="#ff2e7e", rot=-14) if duck else "")
         b += g + f'<g fill="{WHITE}" stroke="{WHITE}" stroke-width="62">{paths}</g><g fill="{INK}" stroke="{INK}" stroke-width="40">{paths}</g>'
         b += f'<g fill="{fill}">{paths}</g></g>'
     else:

@@ -377,6 +377,11 @@ def build_spec(pool=None, seed=3, crowd=True):
     kit.deco(wb, BOX, C["orange"], emission=0.25, size=[hw + 0.222, 0.004, 0.016], pos=[0, hy - 0.303, hh + 0.035])
     for x in (-hw - 0.1, -0.75, 0.75, hw + 0.1):
         kit.deco(wb, BOX, (0.88, 0.82, 0.70, 1), size=[0.02, 0.02, hh / 2], pos=[x, hy - 0.24, hh / 2])
+    sw, sh, sy, sz = 1.35, 0.45, hy - 0.20, hh + 0.13                      # DUCKSHER-Leuchtschild auf dem Dach
+    kit.deco(wb, BOX, C["ink"] if "ink" in C else (0.05, 0.05, 0.08, 1), size=[sw / 2 + 0.012, 0.02, sh / 2 + 0.012], pos=[0, sy + 0.021, sz + sh / 2])
+    tex.quad(wb, [-sw / 2, sy, sz], [sw, 0, 0], [0, 0, sh], "pool_ducksher", emission=0.6)
+    for x in (-0.5, 0.5):
+        kit.deco(wb, BOX, C["silver"], size=[0.012, 0.012, 0.04], pos=[x, sy + 0.02, hh + 0.10])
     fl = 3.0
     for s in (-1, 1):                                          # Zaun links und rechts, zum Garten gedreht
         p = np.array([s * (hw + 0.15), hy - 0.02, 0.0]); a = s * -0.62
