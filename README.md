@@ -171,7 +171,7 @@ python grind_video.py assets/stunt/grind_run.npz --out renders/pool/pool_grind.m
 | `pool_check.py`, `grind_check.py`, `grind_run.py`, `grind_spin.py` | feasibility measurements: speed, rail fit, run-in height, turning in the air |
 | `make_pool_textures.py`, `make_logo.py` | draw the graffiti and the DUCKSHER logo (needs Edge or Chrome) |
 
-## Act 4: the skyscrapers 🏙️
+## Act 4: the skyscrapers 🌆
 
 Sunset, two rooftops, a street far below, and a crane sign that says "Don't look down!".
 
