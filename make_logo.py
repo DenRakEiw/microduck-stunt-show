@@ -13,7 +13,9 @@ import numpy as np
 from make_stunt_textures import EXE, HERE, INK, WHITE, microduck
 
 OUT = HERE / "assets" / "logo"
+NUR = (76, 436, 2325, 848)           # Ausschnitt: nur der Schriftzug (duck=False)
 H = 300                              # Buchstabenhoehe
+BOGEN = 30                           # Oeffnungswinkel des Schriftbogens in Grad
 # Striche je Buchstabe: Punkte (x, y nach oben, 1 = Buchstabenhoehe) mit Breite; Breite 0 = Spitze
 F = {
     "D": (.80, [[(.17, -.03, .25), (.17, .3, .27), (.17, .8, .25), (.13, 1.1, .16), (.24, 1.34, .08), (.20, 1.62, 0)],
@@ -54,8 +56,15 @@ def stroke(P):
     return np.vstack([S[:, :2] + nrm * w, (S[:, :2] - nrm * w)[::-1]])
 
 
+def bend(X, Y, W):
+    """Gerade Schrift (Grundlinie Y = 0, oben negativ) auf einen Kreisbogen legen, Mitte bleibt oben."""
+    R = W / math.radians(BOGEN)
+    a = (X - R * math.radians(BOGEN) / 2) / R
+    return R * math.radians(BOGEN) / 2 + (R - Y) * np.sin(a), R - (R - Y) * np.cos(a)
+
+
 def word(txt="DUCKSHER"):
-    """Pfade der Buchstaben; leicht gewoelbt, aussen hoeher, wie aus einer Flamme gewachsen."""
+    """Pfade der Buchstaben; im Bogen, aussen etwas hoeher, wie aus einer Flamme gewachsen."""
     x, polys = 0.0, []
     for ch in txt:
         w, st = F[ch]
@@ -63,9 +72,9 @@ def word(txt="DUCKSHER"):
     W = x - .075; d = []
     for p in polys:
         u = (p[:, 0] / W - .5) * 2
-        s = 1 + .20 * u ** 2                                     # Buchstaben wachsen nach aussen
-        X, Y = p[:, 0] * H, -(p[:, 1] * s - .06 * u ** 2) * H
-        X = X - .10 * Y                                          # Schraeglage
+        s = 1 + .14 * u ** 2                                     # Buchstaben wachsen nach aussen
+        X, Y = p[:, 0] * H, -p[:, 1] * s * H
+        X, Y = bend(X - .10 * Y, Y, W * H)                       # Schraeglage, dann Bogen
         d.append("M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in zip(X, Y)) + " Z")
     return d, W * H
 
@@ -73,7 +82,8 @@ def word(txt="DUCKSHER"):
 def sparks(rng, W):
     s = ""
     for _ in range(26):
-        x, y, r = rng.uniform(0, W), -rng.uniform(1.45, 2.05) * H, rng.uniform(5, 13)
+        x, y, r = rng.uniform(0, W), -rng.uniform(1.45, 1.95) * H, rng.uniform(5, 13)
+        x, y = bend(x, y, W)
         s += f'<path d="M{x},{y - 2.2 * r} Q{x + r},{y} {x},{y + r} Q{x - r},{y} {x},{y - 2.2 * r}Z" fill="{rng.choice(["#ffd21e", "#ff8a13", "#ff4a13"])}"/>'
     return s
 
@@ -84,18 +94,23 @@ def svg(kind, duck=True):
     one = {"schwarz": INK, "weiss": WHITE}.get(kind)
     fill, edge = one or "url(#fire)", "none" if one else INK
     tag = one or WHITE
-    b = f'''<defs><linearGradient id="fire" gradientUnits="userSpaceOnUse" x1="0" y1="{-1.75 * H}" x2="0" y2="20">
-<stop offset="0" stop-color="#e0140a"/><stop offset=".30" stop-color="#ff4a0c"/><stop offset=".58" stop-color="#ff9a12"/><stop offset=".84" stop-color="#ffd21e"/><stop offset="1" stop-color="#fff3a0"/></linearGradient></defs>'''
-    g = f'<g transform="translate({(w - 2060) / 2 - 15},1080) scale({k:.4f})" stroke-linejoin="round">'
+    R = W / math.radians(BOGEN); r0, r1 = R - 20, R + 1.75 * H      # Verlauf folgt dem Bogen: unten hell, oben rot
+    stops = "".join(f'<stop offset="{(r0 + (r1 - r0) * o) / r1:.4f}" stop-color="{c}"/>' for o, c in
+                    ((0, "#fff3a0"), (.16, "#ffd21e"), (.42, "#ff9a12"), (.70, "#ff4a0c"), (1, "#e0140a")))
+    Rt = R * k - 165; xt = Rt * math.sin(.3); yt = 1000 + R * k - Rt * math.cos(.3)
+    b = (f'<defs><radialGradient id="fire" gradientUnits="userSpaceOnUse" cx="{W / 2:.1f}" cy="{R:.1f}" r="{r1:.1f}">{stops}</radialGradient>'
+         f'<path id="bogen" d="M{w / 2 - xt:.1f},{yt:.1f} A{Rt:.1f},{Rt:.1f} 0 0 1 {w / 2 + xt:.1f},{yt:.1f}"/></defs>')
+    g = f'<g transform="translate({(w - 2060) / 2 - 15},1000) scale({k:.4f})" stroke-linejoin="round">'
     if not one:
-        b += g + sparks(rng, W) + "</g>" + (microduck(1190, 330, 560, scarf="#ff2e7e", rot=-14) if duck else "")
+        b += g + sparks(rng, W) + "</g>" + (microduck(1190, 262, 500, scarf="#ff2e7e", rot=-14) if duck else "")
         b += g + f'<g fill="{WHITE}" stroke="{WHITE}" stroke-width="62">{paths}</g><g fill="{INK}" stroke="{INK}" stroke-width="40">{paths}</g>'
         b += f'<g fill="{fill}">{paths}</g></g>'
     else:
         b += g + f'<g fill="{fill}">{paths}</g></g>'
-    b += (f'<text x="{w / 2}" y="1245" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="82" letter-spacing="21" fill="{tag}"'
-          + (f' stroke="{INK}" stroke-width="16" paint-order="stroke"' if not one else "") + '>SKATE AND QUACK</text>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">{b}</svg>', w, h
+    if duck:
+        b += (f'<text text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="82" letter-spacing="21" fill="{tag}"'
+              + (f' stroke="{INK}" stroke-width="16" paint-order="stroke"' if not one else "") + '><textPath href="#bogen" startOffset="50%">SKATE AND QUACK</textPath></text>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><g transform="translate(0,55)">{b}</g></svg>', w, h
 
 
 def png(name, s, w, h, bg="transparent"):

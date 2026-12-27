@@ -80,7 +80,7 @@ def wall():
         if i % 2 == 0:
             b += f'<g transform="rotate(-5 {x} 280)"><rect x="{x - 330}" y="190" width="660" height="150" rx="24" fill="{INK}"/>' + brand("hf" if i % 4 == 0 else "po", x - 300, 212, 104, WHITE) + "</g>"
         else:                               # rechts genau dort, wo die Ente hochspringt
-            b += ducksher(x + 20, 292, 800, (60, 0, 2280, 1290), rot=-3) if i < 5 else ducksher(5802, 290, 650, (60, 0, 2280, 1290), rot=-3)
+            b += ducksher(x + 20, 292, 800, (60, 0, 2340, 1350), rot=-3) if i < 5 else ducksher(5802, 290, 650, (60, 0, 2340, 1350), rot=-3)
     b += halftone(1300, 160, 500, 330, 24, INK, .25) + halftone(4300, 160, 500, 330, 24, INK, .25)
     b += cracks(rng, w, h, 46) + skid(rng, w, h, 40)
     for _ in range(60):                     # Schmutzfahnen unter dem Kachelband
@@ -216,7 +216,7 @@ def small():
     page("pool_radio", w, h, b, "#2a2c36")
     w, h = 1536, 512                        # Dachschild
     b = f'<rect width="{w}" height="{h}" fill="#1a0c2e"/>' + halftone(20, 20, 700, h - 40, 26, "#5a1f86", .8) + halftone(820, 20, 700, h - 40, 26, "#5a1f86", .8)
-    b += f'<rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="20" fill="none" stroke="{PINK}" stroke-width="12"/>' + ducksher(w / 2, h / 2, 1400, (110, 455, 2190, 725), False)
+    b += f'<rect x="12" y="12" width="{w - 24}" height="{h - 24}" rx="20" fill="none" stroke="{PINK}" stroke-width="12"/>' + ducksher(w / 2, h / 2, 1300, make_logo.NUR, False)
     page("pool_ducksher", w, h, b, "#1a0c2e")
     w, h = 768, 512                         # Verbotsschild
     b = f'<rect width="{w}" height="{h}" fill="{WHITE}"/><rect x="14" y="14" width="{w - 28}" height="{h - 28}" fill="none" stroke="#c22" stroke-width="16"/>'
