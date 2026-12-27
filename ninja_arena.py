@@ -90,7 +90,7 @@ def island(kit, wb, x0, x1, y0, y1, top, rng):
         kit.deco(wb, ELL, (.24, .25, .31, 1), shiny=.1, size=[rng.uniform(.07, .11), .06, rng.uniform(.05, .09)], pos=[x, y0 - .02, WZ + .02])
 
 
-def course_dressing(kit, tex, spec, wb, c):
+def course_dressing(kit, tex, spec, wb, c, gy=1.0):
     r, hw = c.ramp(), c.half_w; yo = hw + .018; strip(tex, wb, r, hw, "wood"); e = c.end(); strip(tex, wb, e, hw, "wood")
     for a, b in ((0, c.b0 - .002), (c.b1 + .002, c.rise0)):
         strip(tex, wb, np.array([[a, 0], [b, 0]]), hw, "wood")
@@ -129,8 +129,8 @@ def course_dressing(kit, tex, spec, wb, c):
         for y in (-1, 1):
             kit.deco(wb, CYL, RED, shiny=.6, size=[.024, .11, 0], pos=[x, y * (yo + .012), .07]); kit.deco(wb, SPH, GOLD, emission=.35, size=[.030, 0, 0], pos=[x, y * (yo + .012), .195])
     for i, x in enumerate(c.hx):                                                             # Galgen der Haemmer
-        arena.cap(kit, wb, [x, 1.05, WZ - .05], [x, 1.0, c.hz + .06], .030, RED, shiny=.6); lantern(kit, wb, [x, 1.0, c.hz + .17], .05); lantern(kit, wb, [x, -.16, c.hz - .10], .034)      # Kragarm von hinten, vorn bleibt es frei
-        arena.cap(kit, wb, [x, -.18, c.hz + .02], [x, 1.06, c.hz + .02], .022, DARK); arena.cap(kit, wb, [x, .96, c.hz - .26], [x, .62, c.hz + .02], .014, DARK); kit.deco(wb, CYL, GOLD, size=[.036, .05, 0], pos=[x, 0, c.hz], quat=qy(math.pi / 2))
+        arena.cap(kit, wb, [x, gy + .05, WZ - .05], [x, gy, c.hz + .06], .030, RED, shiny=.6); lantern(kit, wb, [x, gy, c.hz + .17], .05); lantern(kit, wb, [x, -.16, c.hz - .10], .034)      # Kragarm von hinten, vorn bleibt es frei
+        arena.cap(kit, wb, [x, -.18, c.hz + .02], [x, gy + .06, c.hz + .02], .022, DARK); arena.cap(kit, wb, [x, gy - .04, c.hz - .26], [x, gy - .38, c.hz + .02], .014, DARK); kit.deco(wb, CYL, GOLD, size=[.036, .05, 0], pos=[x, 0, c.hz], quat=qy(math.pi / 2))
         b = spec.body(f"hammer_{i}")
         for y in (-.085, .085):
             kit.deco(b, CYL, GOLD, shiny=.8, size=[.0655, .010, 0], pos=[0, y, -c.hl], quat=QX)
@@ -152,17 +152,17 @@ def course_dressing(kit, tex, spec, wb, c):
         kit.deco(wb, SPH, GOLD, emission=1., size=[.010, 0, 0], pos=[xb - .032, .19 * math.cos(t), z + .15 + .19 * math.sin(t) if z + .15 + .19 * math.sin(t) > z else z])
 
 
-def headband(kit, spec, body="jaw_soft", emission=.12):
+def headband(kit, spec, body="jaw_soft", emission=.12, col=(.92, .06, .08, 1)):
     """Rotes Ninja-Stirnband mit Knoten und Zipfeln fuer die Heldin (nur Optik). Kopfkoerper: x = oben, y = quer, z = hinten."""
     b = spec.body(body); n = 28; a = np.linspace(0, 2 * math.pi, n + 1); se = lambda v, e: np.sign(v) * np.abs(v) ** e
     P = np.stack([.0105 + .0305 * se(np.sin(a), .62), .0485 * se(np.cos(a), .62)], 1)
     for p, q in zip(P[:-1], P[1:]):
         c, v = (p + q) / 2, q - p; L = np.linalg.norm(v); w = math.atan2(v[1], v[0]) / 2
-        kit.deco(b, BOX, (.92, .06, .08, 1), emission=emission, size=[L / 2 + .0012, .0014, .0085], pos=[c[0], c[1], -.030], quat=[math.cos(w), 0, 0, math.sin(w)])
-    kit.deco(b, ELL, (.92, .06, .08, 1), emission=emission, size=[.008, .009, .007], pos=[.036, .030, -.018])
+        kit.deco(b, BOX, col, emission=emission, size=[L / 2 + .0012, .0014, .0085], pos=[c[0], c[1], -.030], quat=[math.cos(w), 0, 0, math.sin(w)])
+    kit.deco(b, ELL, col, emission=emission, size=[.008, .009, .007], pos=[.036, .030, -.018])
     for s, L in ((-1, .034), (1, .026)):                                                     # Zipfel wehen nach hinten
         w = np.array([.10 * s, .05 + .10 * s, 1.]); w /= np.linalg.norm(w); q = np.zeros(4); mujoco.mju_quatZ2Vec(q, w)
-        kit.deco(b, BOX, (.92, .06, .08, 1), emission=emission, size=[.0012, .0065, L], pos=(np.array([.036, .030, -.018]) + w * L).tolist(), quat=q.tolist())
+        kit.deco(b, BOX, col, emission=emission, size=[.0012, .0065, L], pos=(np.array([.036, .030, -.018]) + w * L).tolist(), quat=q.tolist())
 
 
 def fans(spec, kit, tex, wb, c, rng):
@@ -173,6 +173,17 @@ def fans(spec, kit, tex, wb, c, rng):
             h = .10 + .13 * j; yy = y0 + .22 * j; kit.deco(wb, BOX, (.30, .16, .10, 1), size=[(x1 - x0) / 2 + .1, .11, h / 2], pos=[(x0 + x1) / 2, yy, -.12 + h / 2]); kit.deco(wb, BOX, GOLD, emission=.4, size=[(x1 - x0) / 2 + .1, .002, .005], pos=[(x0 + x1) / 2, yy - .111, -.12 + h - .008])
             for x in np.linspace(x0, x1, n - j % 2):
                 xx = x + rng.uniform(-.03, .03); arena_crowd.add_fan(spec, wb, f"fan_{k}", [xx, yy, -.12 + h], -math.pi / 2 + rng.uniform(-.3, .3), cols[k % 5]); k += 1
+
+
+def lane(kit, tex, spec, wb, c, gy=1.0):
+    """Eine Bahn mit Physik und Optik."""
+    M = lambda *a: kit.mat(*a)
+    N.add_course(kit, wb, c, C["cream"], ((.62, .40, .22, 1), (.52, .32, .17, 1), (.70, .47, .27, 1)), ((M(DARK, .6, .4), M(STEEL, .9, .8)), (M(RED, .6, .4),), (M((1., .12, .15, 1), .8, .5),)))
+    for g in spec.geoms:                                                                      # Kollisionskoerper der Hindernisse sind zugleich ihre Optik
+        if g.name.startswith(("hammer", "beam", "buzzer")):
+            g.group = 1
+    N.harden(spec); course_dressing(kit, tex, spec, wb, c, gy)
+    xr = c.ramp()[0][0]; torii(kit, wb, xr + .06, 0, .27, .58, c.deck - .02, .9); torii(kit, wb, c.rise0 + 1.05, 0, .33, .62, c.rise - .02, 1.)
 
 
 def add_petals(spec, wb):
@@ -202,22 +213,16 @@ class Petals:
         P[:, 2] -= .42 * max(0, s - .15) * (1 + .6 * g[:, 3]); P[:, 0] += .04 * np.sin(5 * s + 6 * g[:, 3]); P[:, 2] = np.maximum(P[:, 2], WZ + .003); m.geom_pos[k] = P; m.geom_quat[k] = quat(5 * s * (1 + g[:, 0]) + 6 * g[:, 1], 6 * g[:, 2])
 
 
-def build_spec(c=None, seed=5, crowd=True):
+def build_spec(c=None, seed=5, crowd=True, second=None):
     c = c or N.Course(); arena.C.clear(); arena.C.update(arena.C_GALA); arena.C.update(STREET); arena._STYLE[0] = "gala"
     rng = np.random.default_rng(seed); spec = roller_spec(); kit, tex, wb = arena.Kit(spec, 1, 1), Tex(spec), spec.worldbody
     spec.add_texture(name="ninja_dome", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX, builtin=mujoco.mjtBuiltin.mjBUILTIN_GRADIENT, rgb1=[.02, .04, .12], rgb2=[.02, .03, .09], width=512, height=3072)
-    M = lambda *a: kit.mat(*a)
-    N.add_course(kit, wb, c, C["cream"], ((.62, .40, .22, 1), (.52, .32, .17, 1), (.70, .47, .27, 1)), ((M(DARK, .6, .4), M(STEEL, .9, .8)), (M(RED, .6, .4),), (M((1., .12, .15, 1), .8, .5),)))
-    for g in spec.geoms:                                                                      # Kollisionskoerper der Hindernisse sind zugleich ihre Optik
-        if g.name.startswith(("hammer", "beam", "buzzer")):
-            g.group = 1
-    N.harden(spec); arena_crowd.reset_registry(); course_dressing(kit, tex, spec, wb, c)
+    arena_crowd.reset_registry(); lane(kit, tex, spec, wb, c)
     wb.add_geom(name="water", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[30, 30, .1], pos=[0, 0, WZ], contype=0, conaffinity=0, group=1, material=kit.mat((.02, .06, .13, 1), .9, .5, .42, 0.))
     n, r = 144, 15.; th = np.linspace(-math.pi / 2, 1.5 * math.pi, n); z0, z1 = -5.2, 18.4
     v = [(2 + r * math.cos(t), r * math.sin(t), z) for z in (z0, z1) for t in th]; uv = [((.374 + (math.pi / 2 - t) / (2 * math.pi) + .04), 1 - j) for j in (0, 1) for t in th]
     tex.surface(wb, v, uv, oriented(v, grid_faces(2, n), lambda q: np.array([2, 0, 0]) - q * [1, 1, 0]), "ninja_sky", emission=1., shiny=0)
     zt, xr = c.deck, c.ramp()[0][0]
-    torii(kit, wb, xr + .06, 0, .27, .58, zt - .02, .9); torii(kit, wb, c.rise0 + 1.05, 0, .33, .62, c.rise - .02, 1.)
     tex.quad(wb, [xr + .04, .36, zt + .34], [0, -.72, 0], [0, 0, .24], "ninja_banner", two_sided=False, emission=.5)
     torii(kit, wb, 2.85, 5.6, 1.5, 2.3, WZ, 3.4, math.pi / 2)                                    # grosses Torii im Wasser
     w, h, xs, ys, zs = 2.1, .656, 2.85, 1.55, .72                                              # Leuchtschild
@@ -241,13 +246,17 @@ def build_spec(c=None, seed=5, crowd=True):
     lantern_line(kit, wb, P[0], P[1], .30, 15); lantern_line(kit, wb, P[2], P[3], .30, 13)
     for _ in range(90):                                                                       # schwimmende Blueten und Lichter
         x, y = rng.uniform(-3, 8), rng.uniform(-2.6, 1.2); kit.deco(wb, ELL, BLOSSOM[rng.integers(3)], emission=.3, size=[.018, .012, .003], pos=[x, y, WZ + .003], quat=qz(rng.uniform(0, 3)))
-    for x, y in ((-1.4, -.95), (.3, -1.25), (1.5, -.85), (4.0, -1.35), (5.6, -.9), (6.9, -1.2), (.9, .8), (5.2, .85)):
+    far = 0. if second is None else second[1] - .1                                            # Lichter vor der vorderen Bahn
+    for x, y in ((-1.4, -.95 + far), (.3, -1.25 + far), (1.5, -.85 + far), (4.0 if second is None else 4.7, -1.35 + far), (5.6, -.9 + far), (6.9, -1.2 + far), (.9, .8), (5.2, .85)):
         kit.deco(wb, BOX, WOOD, size=[.06, .06, .008], pos=[x, y, WZ + .008]); kit.deco(wb, BOX, (1., .70, .35, 1), emission=1., size=[.040, .040, .050], pos=[x, y, WZ + .066])
     arena_crowd.jury(kit, spec, wb, C, center=(c.buzz + .45, .95), yaw=.55)
     J = spec.body("jury"); J.pos = [J.pos[0], J.pos[1], -.05]; island(kit, wb, c.buzz + .1, c.buzz + 1.0, .45, 1.45, -.05, rng)
     if crowd:
         fans(spec, kit, tex, wb, c, rng)
     headband(kit, spec); add_petals(spec, wb)
+    if second is not None:                                                                    # zweite Bahn (Course, y) mit blauer Ente davor
+        c2, y2 = second; s2 = roller_spec(); k2 = arena.Kit(s2, 1, 1); lane(k2, Tex(s2), s2, s2.worldbody, c2, 1.0 - y2); headband(k2, s2, col=(.05, .42, 1., 1), emission=.3)
+        spec.attach(s2, prefix="b_", frame=wb.add_frame(pos=[0, y2, 0]))
     p = np.array([0., -4.8, 4.6]); q = np.array([2.6, .2, 0]) - p; spot(wb, p, q / np.linalg.norm(q), [.52, .50, .58], 55, 1., shadow=True)
     p = np.array([5.5, 5.2, 3.8]); q = np.array([3.0, 0, .3]) - p; spot(wb, p, q / np.linalg.norm(q), [.34, .12, .10], 60, 1.)
     p = np.array([-1.5, 4.5, 3.8]); q = np.array([1.2, 0, .2]) - p; spot(wb, p, q / np.linalg.norm(q), [.10, .16, .36], 60, 1.)

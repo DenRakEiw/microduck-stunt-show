@@ -36,6 +36,7 @@ class Course:
     hz: float = .98          # Haemmer: Drehpunkt, Stiel, Ausschlag
     hl: float = .78
     amp: float = 62.
+    hm: float = .35          # Masse des Hammerkopfs
     bx: tuple = (4.20, 4.90)
     by: float = .50          # Drehbalken: Achse neben der Bahn, Armlaenge, Unterkante, Drehzahl
     br: float = .66
@@ -99,7 +100,7 @@ def hammers(wb, c, mats=(None, None)):
     for i, x in enumerate(c.hx):
         b = wb.add_body(name=f"hammer_{i}", pos=[x, 0, c.hz]); b.add_joint(name=f"hammer_{i}", type=mujoco.mjtJoint.mjJNT_HINGE, axis=[1, 0, 0], damping=0.)
         obstacle(b, mats[0], name=f"hammer_a{i}", type=arena.CAP, fromto=[0, 0, 0, 0, 0, -c.hl], size=[.011, 0, 0], mass=.05)
-        obstacle(b, mats[1], name=f"hammer_h{i}", type=arena.CYL, fromto=[0, -.10, -c.hl, 0, .10, -c.hl], size=[.062, 0, 0], mass=.35)
+        obstacle(b, mats[1], name=f"hammer_h{i}", type=arena.CYL, fromto=[0, -.10, -c.hl, 0, .10, -c.hl], size=[.062, 0, 0], mass=c.hm)
 
 
 def beams(wb, c, mats=(None,)):

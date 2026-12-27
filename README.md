@@ -322,6 +322,20 @@ by 1.3 cm (measured once per control step, every 0.02 s).
 - The ride is simulated with the bare course only, then replayed in the decorated arena.
   Contacts are chaotic, so another MuJoCo version or CPU may give a different ending.
 
+### The duel 🔨
+
+Two ducks, two lanes. Red makes it to the buzzer. Blue does not.
+
+![Ninja duel](docs/ninja_duel.gif)
+
+**[▶ Watch it with sound](docs/ninja_duel.mp4)**
+
+Blue is hit by the third hammer, on purpose: it is timed to meet her, and its head weighs
+1.5 kg. The hit, the flight and the fall are simulated and send her off at up to 3.7 m/s.
+The kicking legs are scripted, the water is a simple buoyancy and drag model, and the
+droplets, stars and the BONK! are just effects. Both runs are simulated separately, then
+shown together in one arena.
+
 ### Try it
 
 Same requirements as act 2.
@@ -340,6 +354,11 @@ python ninja_video.py assets/stunt/ninja_run.npz --stills
 # the full video: render the frames, then run it again without --part to add the sound
 python ninja_video.py assets/stunt/ninja_run.npz --part 0 1
 python ninja_video.py assets/stunt/ninja_run.npz
+
+# the duel: simulate the hit, then render the video the same way
+python ninja_duel.py
+python ninja_duel_video.py --part 0 1
+python ninja_duel_video.py
 ```
 
 | File | What it does |
@@ -348,6 +367,8 @@ python ninja_video.py assets/stunt/ninja_run.npz
 | `ninja_arena.py` | the dojo, water, cherry trees, lanterns, confetti, crowd |
 | `ninja_ride.py` | controller search for the four sections, obstacle timing |
 | `ninja_video.py` | camera cuts, rendering, sound |
+| `ninja_duel.py` | the blue duck: hammer hit, flight, water |
+| `ninja_duel_video.py` | two-lane video: camera cuts, effects, sound |
 | `make_ninja_textures.py` | draws the sky, signs, flags and drums (needs Edge or Chrome) |
 
 ## Credits and licences

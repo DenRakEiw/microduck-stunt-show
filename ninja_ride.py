@@ -127,7 +127,7 @@ def run(kind, p, st=None, j=0, record=False, hold=0.):
     sc = far - x0 - 1.2 * cost
     if hit is not None:
         sc += 3 + (4 + 2 * z["up"] - abs(z["roll"]) - .3 * min(5, abs(z["rate"])) if why == "buzzer" else 1.5 * (d.time - hit)) - .4 * max(0, vh - .8)
-    return dict(score=float(sc), why=why, z=z, Q=Q, LOG=LOG, t=d.time, hit=hit)
+    return dict(score=float(sc), why=why, z=z, st=grab(d), Q=Q, LOG=LOG, t=d.time, hit=hit)
 
 
 def full(f, j=0, record=True, hold=0.):
