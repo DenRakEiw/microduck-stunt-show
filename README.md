@@ -1,8 +1,8 @@
 # Microduck Stunt Show 🦆🔥
 
 A tiny robot duck does big stunts: trampoline somersaults, a jump through a
-burning ring on roller skates, a night session in an empty swimming pool, and a leap
-from one skyscraper to the next. A crowd of Microducks goes wild, three Reachy Minis
+burning ring on roller skates, a night session in an empty swimming pool, a leap
+from one skyscraper to the next, and a burning loop at a midnight funfair. A crowd of Microducks goes wild, three Reachy Minis
 hold up the score cards.
 
 Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
@@ -19,6 +19,7 @@ Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 | 2 | [Ring of fire on roller skates](#act-2-the-ring-of-fire-) | 🚧 jumps through the ring and touches down on the ramp, then still falls over |
 | 3 | [Pool session: big air and a rail grind](#act-3-the-pool-) | 🚧 both tricks work as rehearsed runs, clean endings still missing |
 | 4 | [Skyscraper jump](#act-4-the-skyscrapers-) | 🚧 one rehearsed run lands on its wheels and rolls into the foam pit, not robust yet |
+| 5 | [Loop of Death](#act-5-the-loop-of-death-) | 🚧 one rehearsed run goes all the way round and lands upright in the popcorn, not robust yet |
 
 ## Act 1: the trampoline 🤸
 
@@ -225,6 +226,67 @@ python tower_video.py assets/stunt/tower_run.npz
 | `tower_jump.py` | controller search for run-up, jump, landing and roll-out |
 | `tower_video.py` | camera cuts, rendering, sound |
 | `make_tower_textures.py` | draws the sky, windows, street and signs (needs Edge or Chrome) |
+
+## Act 5: the loop of death 🎡
+
+A funfair at midnight: a burning loop, a ferris wheel full of Microducks, a circus tent
+and a giant box of QUACKCORN.
+
+![Loop of death](docs/loop_ride.gif)
+
+**[▶ Watch it with sound](docs/loop_ride.mp4)**
+
+| | |
+|---|---|
+| ![funfair](docs/loop_arena.jpg) | ![upside down](docs/loop_top.jpg) |
+| ![ride-along camera](docs/loop_chase.jpg) | ![jury](docs/loop_jury.jpg) |
+
+Down a 1.15 m ramp, into a 1 m high loop at about 4.4 m/s, over the top at about 1.5 m/s,
+and out into the popcorn, still upright. In every simulated control step inside the loop at
+least one wheel is on the track (gap of 0.2 mm at most), and no other part of her touches it.
+
+The loop is a teardrop, not a circle: its shape is computed from how hard she should be
+pressed onto the track at the bottom and at the top. It is also twisted by 9 degrees, so
+entry and exit lie side by side and she never has to steer.
+
+**Where it stands (work in progress):**
+
+- The clip is one rehearsed run from one exact start, found by a CMA-ES search on the
+  CPU. No neural net, no GPU training.
+- It is not robust. With slightly changed starts, 0 of 40 made it all the way and 2 of 40 got over
+  the top. A short search over several starts got 6 of 40 over the top, but still none to the end.
+- The ride is simulated with the bare track only, then replayed in the decorated arena.
+  Contacts are chaotic, so another MuJoCo version or CPU may give a different ending.
+- The popcorn is simplified: it slows the duck down and carries her. The pieces are
+  scenery and do not move.
+
+### Try it
+
+Same requirements as act 2.
+
+```bash
+# the arena from every camera
+python loop_arena.py
+
+# simulate the recorded run and print how it went, then try 40 slightly changed starts
+python loop_ride.py show assets/stunt/loop_run.npz
+python loop_ride.py test assets/stunt/loop_run.npz --lam 40
+
+# check frames
+python loop_video.py assets/stunt/loop_run.npz --stills
+
+# the full video: render the frames, then run it again without --part to add the sound
+python loop_video.py assets/stunt/loop_run.npz --part 0 1
+python loop_video.py assets/stunt/loop_run.npz
+```
+
+| File | What it does |
+|---|---|
+| `loop_track.py` | shape and physics of the ramp and the loop |
+| `loop_arena.py` | the funfair, ferris wheel, fire, popcorn, crowd |
+| `loop_ride.py` | controller search for the run-up and the loop |
+| `loop_video.py` | camera cuts, rendering, sound |
+| `make_loop_textures.py` | draws the sky, ground and signs (needs Edge or Chrome) |
 
 ## Credits and licences
 
