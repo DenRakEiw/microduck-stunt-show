@@ -1,7 +1,7 @@
 # Microduck Stunt Show 🦆🔥
 
-A tiny robot duck does big stunts: trampoline somersaults, and a jump through a
-burning ring on roller skates. A crowd of Microducks goes wild, three Reachy
+A tiny robot duck does big stunts: trampoline somersaults, a jump through a
+burning ring on roller skates, and a night session in an empty swimming pool. A crowd of Microducks goes wild, three Reachy
 Minis hold up the score cards.
 
 Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
@@ -16,6 +16,7 @@ Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 |---|---|---|
 | 1 | [Trampoline somersault](#act-1-the-trampoline-) | ✅ trained nets, flips and ends standing (not every time, see below) |
 | 2 | [Ring of fire on roller skates](#act-2-the-ring-of-fire-) | 🚧 jumps through the ring and touches down on the ramp, then still falls over |
+| 3 | [Pool session: big air and a rail grind](#act-3-the-pool-) | 🚧 both tricks work as rehearsed runs, clean endings still missing |
 
 ## Act 1: the trampoline 🤸
 
@@ -63,7 +64,7 @@ and flies through a burning ring, with at least 7 cm between it and the tube.
   and the duck tips forward right away.
 - Next step: train a real net that lands, brakes and stays on its feet.
 
-### The sound
+### The sound of act 2
 
 `stunt_sound.py` builds the whole soundtrack from code, without samples:
 
@@ -99,6 +100,75 @@ python stunt_reflex.py --nominal --gens 80 --workers 8 --init assets/stunt/refle
 | `stunt_sound.py`, `quack.py` | soundtrack and duck voices |
 | `make_stunt_textures.py` | draws the graffiti, wood and banners (needs Edge or Chrome) |
 
+## Act 3: the pool 🌙
+
+<img src="assets/logo/ducksher.png" alt="DUCKSHER" width="420">
+
+An empty kidney-shaped pool behind a 70s bungalow, in the middle of the night.
+Skating is strictly forbidden, and the caretaker is not amused.
+
+| | |
+|---|---|
+| ![pool arena](docs/pool_arena.jpg) | ![caretaker](docs/pool_caretaker.jpg) |
+| ![jump](docs/pool_jump.jpg) | ![grind](docs/pool_grind.jpg) |
+
+### Big air
+
+Down a 60 cm ramp, through the pool, up the wall and out: the wheels get about
+20 cm above the rim. Then she drops back in and lands on her wheels.
+
+![Jump out of the pool](docs/pool_jump.gif)
+
+**[▶ Watch it with sound](docs/pool_jump.mp4)**
+
+### Rail grind
+
+Down the run-in, off the kicker at about 2.9 m/s, a quarter turn in the air, and
+both skates land across the rail. She slides about 1.05 m of the 1.22 m rail.
+
+![Rail grind](docs/pool_grind.gif)
+
+**[▶ Watch it with sound](docs/pool_grind.mp4)**
+
+**Where it stands (work in progress):**
+
+- Both clips are real physics simulations with full collisions, and both stop while the duck
+  is still up. At the end of the rail she stops for a moment and then tips over backwards.
+  After the pool landing she gets wobbly.
+- No neural net and no GPU training: a few posture keyframes plus balance feedback,
+  found by a CMA-ES search on the CPU. Each trick is one rehearsed run from one exact
+  start. It is not a robust skill.
+- The runs are replayed from their parameters. Contacts are chaotic, so another MuJoCo
+  version or CPU may give a different ending.
+- The robot model has no collision shape between the skate wheels. For the grind I added
+  a box under each skate frame (friction 0.15).
+
+### Try it
+
+Same requirements as act 2.
+
+```bash
+# the arena from every camera
+python pool_arena.py
+
+# check frames of both runs
+python pool_video.py assets/stunt/pool_run.npz --seconds 3.04 --zoom --stills --out renders/pool/pool_jump.mp4
+python grind_video.py assets/stunt/grind_run.npz --stills --out renders/pool/pool_grind.mp4
+
+# the full video: render the frames, then run it again without --part to add the sound
+python grind_video.py assets/stunt/grind_run.npz --part 0 1 --out renders/pool/pool_grind.mp4
+python grind_video.py assets/stunt/grind_run.npz --out renders/pool/pool_grind.mp4
+```
+
+| File | What it does |
+|---|---|
+| `pool_track.py`, `pool_arena.py` | pool, ramps and rail; the whole night scene |
+| `pool_reflex.py`, `pool_wall.py` | controller search for the ride and for the jump |
+| `grind_reflex.py` | controller search for take-off, turn and slide |
+| `pool_video.py`, `grind_video.py` | camera cuts, rendering, sound |
+| `pool_check.py`, `grind_check.py`, `grind_run.py`, `grind_spin.py` | feasibility measurements: speed, rail fit, run-in height, turning in the air |
+| `make_pool_textures.py`, `make_logo.py` | draw the graffiti and the DUCKSHER logo (needs Edge or Chrome) |
+
 ## Credits and licences
 
 - Microduck robot model and the base RL environment:
@@ -110,6 +180,7 @@ python stunt_reflex.py --nominal --gens 80 --workers 8 --init assets/stunt/refle
   Apache-2.0, a port of the voice synth in [pollen-robotics/microduck](https://github.com/pollen-robotics/microduck).
 - The Hugging Face and Pollen Robotics logos belong to their owners and are not
   covered by this repository's licence. This is an unofficial fan project.
+- DUCKSHER is a self-drawn parody of a skate magazine logo, with no connection to that magazine.
 - [mjlab](https://github.com/mujocolab/mjlab), MuJoCo, MuJoCo Warp, rsl_rl.
 - The trampoline was inspired by HannesVonEssen's microduck-swing on Hugging Face.
 
