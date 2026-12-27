@@ -1,8 +1,9 @@
 # Microduck Stunt Show 🦆🔥
 
 A tiny robot duck does big stunts: trampoline somersaults, a jump through a
-burning ring on roller skates, and a night session in an empty swimming pool. A crowd of Microducks goes wild, three Reachy
-Minis hold up the score cards.
+burning ring on roller skates, a night session in an empty swimming pool, and a leap
+from one skyscraper to the next. A crowd of Microducks goes wild, three Reachy Minis
+hold up the score cards.
 
 Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 [Microduck](https://github.com/pollen-robotics/microduck_rl) robot model.
@@ -17,6 +18,7 @@ Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 | 1 | [Trampoline somersault](#act-1-the-trampoline-) | ✅ trained nets, flips and ends standing (not every time, see below) |
 | 2 | [Ring of fire on roller skates](#act-2-the-ring-of-fire-) | 🚧 jumps through the ring and touches down on the ramp, then still falls over |
 | 3 | [Pool session: big air and a rail grind](#act-3-the-pool-) | 🚧 both tricks work as rehearsed runs, clean endings still missing |
+| 4 | [Skyscraper jump](#act-4-the-skyscrapers-) | 🚧 one rehearsed run lands on its wheels and rolls into the foam pit, not robust yet |
 
 ## Act 1: the trampoline 🤸
 
@@ -168,6 +170,61 @@ python grind_video.py assets/stunt/grind_run.npz --out renders/pool/pool_grind.m
 | `pool_video.py`, `grind_video.py` | camera cuts, rendering, sound |
 | `pool_check.py`, `grind_check.py`, `grind_run.py`, `grind_spin.py` | feasibility measurements: speed, rail fit, run-in height, turning in the air |
 | `make_pool_textures.py`, `make_logo.py` | draw the graffiti and the DUCKSHER logo (needs Edge or Chrome) |
+
+## Act 4: the skyscrapers 🏙️
+
+Sunset, two rooftops, a street far below, and a crane sign that says "Don't look down!".
+
+![Skyscraper jump](docs/tower_jump.gif)
+
+**[▶ Watch it with sound](docs/tower_jump.mp4)**
+
+| | |
+|---|---|
+| ![rooftops](docs/tower_arena.jpg) | ![jump](docs/tower_gap.jpg) |
+| ![view down](docs/tower_down.jpg) | ![jury](docs/tower_jury.jpg) |
+
+Down the mega ramp, off the lip at about 4.3 m/s, across a 1.5 m gap, and down onto the
+wheels on the second roof. She nearly tips over on the way out, catches herself and ends
+up in a foam pit with only her head sticking out.
+
+**Where it stands (work in progress):**
+
+- The clip is one rehearsed run from one exact start, found by a CMA-ES search on the
+  CPU. No neural net, no GPU training.
+- It is not robust. The best variant from a search over several starts crossed the gap in
+  31 of 40 slightly changed starts, but fell over during the roll-out every time.
+- The ride is simulated with the ramps and roofs only, then replayed in the decorated
+  arena. Contacts are chaotic, so another MuJoCo version or CPU may give a different ending.
+- The foam is simplified: it slows the duck down and carries her. The cubes are scenery
+  and do not move.
+
+### Try it
+
+Same requirements as act 2.
+
+```bash
+# the arena from every camera
+python tower_arena.py
+
+# simulate the recorded run and print how it went
+python tower_jump.py show assets/stunt/tower_run.npz
+
+# check frames
+python tower_video.py assets/stunt/tower_run.npz --stills
+
+# the full video: render the frames, then run it again without --part to add the sound
+python tower_video.py assets/stunt/tower_run.npz --part 0 1
+python tower_video.py assets/stunt/tower_run.npz
+```
+
+| File | What it does |
+|---|---|
+| `tower_check.py` | how fast, how far, how hard: measures ramp shapes with a simple sled |
+| `tower_arena.py` | rooftops, ramps, city, foam pit, crowd |
+| `tower_jump.py` | controller search for run-up, jump, landing and roll-out |
+| `tower_video.py` | camera cuts, rendering, sound |
+| `make_tower_textures.py` | draws the sky, windows, street and signs (needs Edge or Chrome) |
 
 ## Credits and licences
 
