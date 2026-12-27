@@ -118,7 +118,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="renders/ninja/ninja_duel.mp4"); ap.add_argument("--fps", type=int, default=50); ap.add_argument("--stills", nargs="?", const="all"); ap.add_argument("--part", type=int, nargs=2); a = ap.parse_args()
     B = U.blue(); jb = joints(R._W["m"]); u0 = R._W["u0"]; iw = R._W["tb"]; QA, x, c, T, ev = V.record(U.RUN); ja = joints(R._W["m"]); QB = B["Q"]; ev.update(bonk=B["hit"] - U.LEAD, splash=B["splash"] - U.LEAD); ev["T"] = min(ev["T"], (len(QB) - 1) * DT - U.LEAD)
     PB = B["P"]; atB = lambda t: np.array([np.interp(t + U.LEAD, PB[:, 0], PB[:, k]) for k in (1, 2, 3)]) + [0, Y2, 0]; X = B["x"]
-    plan = edit_plan(ev, a.fps); base = os.path.splitext(a.out)[0]; print({k: np.round(v, 2).tolist() for k, v in ev.items()}, len(plan), "Bilder", round(len(plan) / a.fps, 1), "s")
+    plan = edit_plan(ev, a.fps); base = os.path.splitext(a.out)[0]; os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True); print({k: np.round(v, 2).tolist() for k, v in ev.items()}, len(plan), "Bilder", round(len(plan) / a.fps, 1), "s")
     if a.part is None and not a.stills:
         import imageio_ffmpeg
         from scipy.io import wavfile
