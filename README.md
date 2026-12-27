@@ -2,8 +2,9 @@
 
 A tiny robot duck does big stunts: trampoline somersaults, a jump through a
 burning ring on roller skates, a night session in an empty swimming pool, a leap
-from one skyscraper to the next, and a burning loop at a midnight funfair. A crowd of Microducks goes wild, three Reachy Minis
-hold up the score cards.
+from one skyscraper to the next, a burning loop at a midnight funfair, and a ninja
+course over moonlit water. A crowd of Microducks goes wild, three Reachy Minis hold
+up the score cards.
 
 Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 [Microduck](https://github.com/pollen-robotics/microduck_rl) robot model.
@@ -20,6 +21,7 @@ Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 | 3 | [Pool session: big air and a rail grind](#act-3-the-pool-) | 🚧 both tricks work as rehearsed runs, clean endings still missing |
 | 4 | [Skyscraper jump](#act-4-the-skyscrapers-) | 🚧 one rehearsed run lands on its wheels and rolls into the foam pit, not robust yet |
 | 5 | [Loop of Death](#act-5-the-loop-of-death-) | 🚧 one rehearsed run goes all the way round and lands upright in the popcorn, not robust yet |
+| 6 | [Dojo of Doom](#act-6-the-dojo-of-doom-) | 🚧 one rehearsed run clears the whole ninja course and hits the buzzer, not robust yet |
 
 ## Act 1: the trampoline 🤸
 
@@ -287,6 +289,66 @@ python loop_video.py assets/stunt/loop_run.npz
 | `loop_ride.py` | controller search for the run-up and the loop |
 | `loop_video.py` | camera cuts, rendering, sound |
 | `make_loop_textures.py` | draws the sky, ground and signs (needs Edge or Chrome) |
+
+## Act 6: the dojo of doom 🥷
+
+A ninja course over the water on a full moon night, with cherry blossoms, taiko drums
+and a red headband.
+
+![Dojo of Doom](docs/ninja_run.gif)
+
+**[▶ Watch it with sound](docs/ninja_run.mp4)**
+
+| | |
+|---|---|
+| ![dojo](docs/ninja_arena.jpg) | ![rope bridge](docs/ninja_bridge.jpg) |
+| ![hammers](docs/ninja_hammers.jpg) | ![ducking under the beams](docs/ninja_beams.jpg) |
+
+Down the ramp, over a rope bridge, past three swinging hammers, under two spinning beams,
+up a rise and into the QUACK! buzzer, about 5 seconds in all. The obstacles are real moving
+bodies: the bridge is a chain of 18 planks under rope tension, the hammers swing freely and
+the beams spin freely. She ducks from 30 cm down to about 15 cm to fit under the beams.
+
+In the recorded run nothing hits her. The closest hammer misses by 4.5 cm, the closest beam
+by 1.3 cm (measured once per control step, every 0.02 s).
+
+**Where it stands (work in progress):**
+
+- The clip is one rehearsed run from one exact start, found by a CMA-ES search on the
+  CPU. No neural net, no GPU training.
+- The hammers and beams are timed to this run. She does not see them and does not react to them.
+- It is not robust. With slightly changed starts, 0 of 40 reached the buzzer, and only 6 of 40
+  got across the bridge. A search over 12 starts got 12 of 40 across, but still none to the buzzer.
+- The ride is simulated with the bare course only, then replayed in the decorated arena.
+  Contacts are chaotic, so another MuJoCo version or CPU may give a different ending.
+
+### Try it
+
+Same requirements as act 2.
+
+```bash
+# the arena from every camera
+python ninja_arena.py
+
+# simulate the recorded run and print how it went, then try 40 slightly changed starts
+python ninja_ride.py show assets/stunt/ninja_run.npz
+python ninja_ride.py test assets/stunt/ninja_run.npz --lam 40
+
+# check frames
+python ninja_video.py assets/stunt/ninja_run.npz --stills
+
+# the full video: render the frames, then run it again without --part to add the sound
+python ninja_video.py assets/stunt/ninja_run.npz --part 0 1
+python ninja_video.py assets/stunt/ninja_run.npz
+```
+
+| File | What it does |
+|---|---|
+| `ninja_track.py` | shape and physics of the course: bridge, hammers, beams, buzzer |
+| `ninja_arena.py` | the dojo, water, cherry trees, lanterns, confetti, crowd |
+| `ninja_ride.py` | controller search for the four sections, obstacle timing |
+| `ninja_video.py` | camera cuts, rendering, sound |
+| `make_ninja_textures.py` | draws the sky, signs, flags and drums (needs Edge or Chrome) |
 
 ## Credits and licences
 
