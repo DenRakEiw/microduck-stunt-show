@@ -2,8 +2,8 @@
 
 A tiny robot duck does big stunts: trampoline somersaults, a jump through a
 burning ring on roller skates, a night session in an empty swimming pool, a leap
-from one skyscraper to the next, a burning loop at a midnight funfair, and a ninja
-course over moonlit water. A crowd of Microducks goes wild, three Reachy Minis hold
+from one skyscraper to the next, a burning loop at a midnight funfair, a ninja course
+over moonlit water, and a flying act in a pirate circus. A crowd of Microducks goes wild, three Reachy Minis hold
 up the score cards.
 
 Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
@@ -22,6 +22,7 @@ Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 | 4 | [Skyscraper jump](#act-4-the-skyscrapers-) | 🚧 one rehearsed run lands on its wheels and rolls into the foam pit, not robust yet |
 | 5 | [Loop of Death](#act-5-the-loop-of-death-) | 🚧 one rehearsed run goes all the way round and lands upright in the popcorn, not robust yet |
 | 6 | [Dojo of Doom](#act-6-the-dojo-of-doom-) | 🚧 one rehearsed run clears the whole ninja course and hits the buzzer, not robust yet |
+| 7 | [The Flying Quacks](#act-7-the-flying-quacks-) | 🚧 triple somersault from basket to basket, solo and as a pair; rehearsed, with a winch and a brake helping |
 
 ## Act 1: the trampoline 🤸
 
@@ -370,6 +371,76 @@ python ninja_duel_video.py
 | `ninja_duel.py` | the blue duck: hammer hit, flight, water |
 | `ninja_duel_video.py` | two-lane video: camera cuts, effects, sound |
 | `make_ninja_textures.py` | draws the sky, signs, flags and drums (needs Edge or Chrome) |
+
+## Act 7: The Flying Quacks 🎪
+
+A pirate circus at night: two pirate ships hang from the roof of a big top above a lagoon,
+with a steam organ, a kraken and a crowd in pirate hats.
+
+![The Flying Quacks](docs/flying_quacks.gif)
+
+**[▶ Watch it with sound](docs/flying_quacks.mp4)**
+
+| | |
+|---|---|
+| ![circus](docs/circus_arena.jpg) | ![somersault](docs/circus_fly.jpg) |
+| ![view from above](docs/circus_top.jpg) | ![BONK](docs/circus_bonk.jpg) |
+
+She sits loose in a treasure chest on a 1.6 m swing. The chest slams into a stop, she trips
+over its low front edge, turns a triple somersault and drops into a net basket with a foam
+floor, after about 1.06 s in the air. Then two ducks do it at the same time and pass each
+other in mid-air, in lanes 50 cm apart. No magnets, no glue: only contacts and gravity.
+In flight she falls at 9.81 m/s² and touches nothing.
+
+**The outtake:** "Rehearsal, day 1". Both ducks in the same lane, no nets yet. They meet head
+on at 4.6 m/s. BONK.
+
+**Where it stands (work in progress):**
+
+- The posture sequence is rehearsed: found by a CMA-ES search on the CPU. No neural net,
+  no GPU training. She does not see the basket and does not react to it.
+- She gets help. A strong winch pumps the swing and pulls it through the last pass, and a brake
+  holds the catching basket and lets it go at the right moment.
+- With small disturbances (winch 1 %, brake timing 3 ms, basket angle 0.5 degrees) both ducks
+  ended up in their baskets in 37 of 40 tries.
+- The landing is hard: the 6 cm foam is squeezed almost flat. She stays lying in the basket
+  and does not stand up.
+- The run is simulated with the bare swings only, then replayed in the decorated arena.
+  Another MuJoCo version or CPU may give a different ending.
+- In the outtake the kicking legs are scripted, the water is a simple buoyancy and drag model,
+  and the droplets, stars and the BONK! are just effects.
+
+### Try it
+
+Same requirements as act 2.
+
+```bash
+# the arena from every camera
+python circus_arena.py
+
+# simulate all three numbers (the video needs them)
+python circus_video.py --sim solo
+python circus_video.py --sim duo
+python circus_video.py --sim outtake
+
+# check the physics, then try 10 slightly disturbed runs
+python circus_check.py flight
+python circus_check.py noise 100 110
+
+# the full video: render the frames, then run it again without --part to add the sound
+python circus_video.py --part 0 1
+python circus_video.py
+```
+
+| File | What it does |
+|---|---|
+| `basket_check.py` | swings, baskets and the duck: the bare physics model |
+| `circus_run.py` | pumping the swing, search for the somersault and the catch |
+| `circus_show.py` | solo, crossing and outtake with two ducks in one simulation |
+| `circus_check.py` | free fall, contacts in flight, rotation, disturbed runs |
+| `circus_arena.py` | the tent, ships, lagoon, kraken, crowd, effects |
+| `circus_video.py` | camera cuts, rendering, sound |
+| `make_circus_textures.py` | draws the canvas, sails, moon and signs (needs Edge or Chrome) |
 
 ## Credits and licences
 
