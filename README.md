@@ -3,7 +3,7 @@
 A tiny robot duck does big stunts: trampoline somersaults, a jump through a
 burning ring on roller skates, a night session in an empty swimming pool, a leap
 from one skyscraper to the next, a burning loop at a midnight funfair, a ninja course
-over moonlit water, and a flying act in a pirate circus. A crowd of Microducks goes wild, three Reachy Minis hold
+over moonlit water, a flying act in a pirate circus, and a backflip on a tiny BMX. A crowd of Microducks goes wild, three Reachy Minis hold
 up the score cards.
 
 Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
@@ -23,6 +23,7 @@ Everything runs in [MuJoCo](https://github.com/google-deepmind/mujoco) with the
 | 5 | [Loop of Death](#act-5-the-loop-of-death-) | 🚧 one rehearsed run goes all the way round and lands upright in the popcorn, not robust yet |
 | 6 | [Dojo of Doom](#act-6-the-dojo-of-doom-) | 🚧 one rehearsed run clears the whole ninja course and hits the buzzer, not robust yet |
 | 7 | [The Flying Quacks](#act-7-the-flying-quacks-) | 🚧 triple somersault from basket to basket, solo and as a pair; rehearsed, with a winch and a brake helping |
+| 8 | [BMX Park](#act-8-the-bmx-park-) | 🚧 lands a backflip and rides away, in about 4 of 10 slightly disturbed runs; strapped to the bike |
 
 ## Act 1: the trampoline 🤸
 
@@ -441,6 +442,83 @@ python circus_video.py
 | `circus_arena.py` | the tent, ships, lagoon, kraken, crowd, effects |
 | `circus_video.py` | camera cuts, rendering, sound |
 | `make_circus_textures.py` | draws the canvas, sails, moon and signs (needs Edge or Chrome) |
+
+## Act 8: the BMX park 🚲
+
+Sunset in the mountains, dirt ramps, hot-air balloons, and a BMX that is 30 cm long.
+
+![BMX backflip](docs/bmx_backflip.gif)
+
+**[▶ Watch it with sound](docs/bmx_backflip.mp4)**
+
+| | |
+|---|---|
+| ![BMX park](docs/bmx_arena.jpg) | ![upside down](docs/bmx_flip.jpg) |
+| ![BONK](docs/bmx_bonk.jpg) | ![Take 10^27](docs/bmx_take.jpg) |
+
+The bike is modelled in Blender, by a script: frame, spokes, chain, knobbly tyres. This is the
+Microduck with its normal feet, no skates.
+
+![The BMX in Blender](docs/bmx_blender.jpg)
+
+She rolls down a 2.2 m ramp, hits the dirt kicker at about 5 m/s, turns one full backflip in
+0.73 s of air time, lands 1.6 m further on and rides away on both tyres.
+
+- **Steering:** only by turning her head. The bike has a second fork that holds the sides of her
+  beak, and a learned controller steers into the fall to keep the balance. Without steering the bike
+  falls over in about a second.
+- **The flip:** it comes mostly from the suspension fork. It is squeezed on the curved part of the
+  kicker and pushes the front wheel up at the lip.
+
+**Where it stands (work in progress):**
+
+- Posture and steering gains were found by a CMA-ES search on the CPU. No neural net, no GPU
+  training. The landing hill is shaped to fit the flight.
+- She gets help from the bike: pedal straps, a belt that holds her hips to the frame (the yellow ring),
+  the beak fork and the suspension fork.
+- With small random disturbances at the start and in the steering signal she lands and rides on in
+  23 of 60 tries. Without disturbances she also lands with a two and four times smaller time step.
+- The clip shows the cleanest of these disturbed runs. The crash in take 1 is a real simulated run too.
+  The number on the second sign is slightly exaggerated.
+- The ride is simulated with the bare track only, then replayed in the decorated arena.
+  Another MuJoCo version or CPU may give a different ending. The dust, stars, confetti and
+  the BONK! are just effects.
+
+### Try it
+
+Same requirements as act 2, plus Blender if you want to rebuild the bike.
+
+```bash
+# check the physics: time step, free fall, contacts, 80 disturbed runs
+python bmx_check.py
+
+# the arena from every camera
+python bmx_arena.py
+
+# simulate both takes (the video needs them)
+python bmx_video.py --sim crash 3
+python bmx_video.py --sim flip 5011
+
+# the full video: render the frames, then run it again without --part to add the sound
+python bmx_video.py --part 0 1
+python bmx_video.py
+
+# rebuild the bike and render it
+python bmx_ride.py export
+blender -b --factory-startup -P bmx_blender.py -- --render --duck
+```
+
+| File | What it does |
+|---|---|
+| `bmx_fit.py` | dimensions of the bike and the riding posture |
+| `bmx_blender.py` | models the bike in Blender and exports the meshes |
+| `bmx_ride.py` | physics model of the bike with the duck on it |
+| `bmx_tune.py`, `bmx_push.py` | steering gains per speed, push tests |
+| `bmx_jump.py`, `bmx_land.py` | ramp, landing hill, search for the backflip and the landing |
+| `bmx_check.py` | time step, free fall, contacts, disturbed runs |
+| `bmx_arena.py` | the park, balloons, crowd, dust, confetti |
+| `bmx_video.py` | camera cuts, rendering, sound |
+| `make_bmx_textures.py` | draws the sky, dirt, balloons and signs (needs Edge or Chrome) |
 
 ## Credits and licences
 
